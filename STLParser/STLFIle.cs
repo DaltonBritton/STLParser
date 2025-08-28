@@ -22,8 +22,9 @@
         /// </para>
         /// </summary>
         /// <param name="inputStream"></param>
+        /// <param name="validate">Validate for each triangle that there are no duplicate points and the normal is perpendicular to the face.</param>
         /// <exception cref="ArgumentException">Thrown in the event the contents of the <paramref name="inputStream"/> could not be read.</exception>
-        public StlFile(Stream inputStream)
+        public StlFile(Stream inputStream, bool validate = true)
         {
             using BinaryReader reader = new(inputStream);
             
@@ -38,7 +39,7 @@
 
             for (int i = 0; i < NumTriangles; i++)
             {
-                _triangles[i] = TriangleExtensions.ParseBinary(reader);
+                _triangles[i] = TriangleExtensions.ParseBinary(reader, validate);
             }
         }
 

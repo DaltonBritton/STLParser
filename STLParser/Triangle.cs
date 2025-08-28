@@ -28,17 +28,18 @@ public struct Triangle
     /// </summary>
     public Vector3 P3;
 
-    
+
     /// <summary>
     /// Creates a Triangle, Generates a valid Normal for the given points
     /// </summary>
     /// <param name="p1">The first point within the triangle</param>
     /// <param name="p2">The second point within the triangle</param>
     /// <param name="p3">The third point within the triangle</param>
+    /// <param name="validate">Validate that there are no duplicate points.</param>
     /// <exception cref="ArgumentException">Thrown in the case there is at least one duplicate point within the triangle.</exception>
-    public Triangle(Vector3 p1, Vector3 p2, Vector3 p3)
+    public Triangle(Vector3 p1, Vector3 p2, Vector3 p3, bool validate = true)
     {
-        if (p1 == p2 || p1 == p3 || p2 == p3)
+        if (validate && (p1 == p2 || p1 == p3 || p2 == p3))
             throw new ArgumentException("Triangles cannot have duplicate points.");
         
         P1 = p1;
@@ -54,22 +55,27 @@ public struct Triangle
     /// <param name="p1">The first point within the triangle</param>
     /// <param name="p2">The second point within the triangle</param>
     /// <param name="p3">The third point within the triangle</param>
+    /// <param name="validate">Validate that there are no duplicate points and the normal is perpendicular to the face.</param>
     /// <exception cref="ArgumentException">Thrown in the case there is at least one duplicate point within the triangle.</exception>
     /// <exception cref="ArgumentException">Thrown in the case the provided normal is invalid.</exception>
-    public Triangle(Vector3 normal, Vector3 p1, Vector3 p2, Vector3 p3)
+    public Triangle(Vector3 normal, Vector3 p1, Vector3 p2, Vector3 p3, bool validate = true)
     {
-        if (p1 == p2 || p1 == p3 || p2 == p3)
+        if (validate && (p1 == p2 || p1 == p3 || p2 == p3))
             throw new ArgumentException("Triangles cannot have duplicate points.");
         
         const float maxValidNormalDistance = 0.0001f;
 
         normal = Vector3.Normalize(normal);
-        Vector3 validNormalDirection = GenerateValidNormal(p1, p2, p3);
-        float validNormalDistance = (normal - validNormalDirection).Length();
-        
-        if(validNormalDistance is >= maxValidNormalDistance and <= 2 - maxValidNormalDistance)
-            throw new ArgumentException($"Invalid normal provided. Expected {validNormalDirection} or {-validNormalDirection}, got {normal}.");
-        
+
+        if (validate)
+        {
+            Vector3 validNormalDirection = GenerateValidNormal(p1, p2, p3);
+            float validNormalDistance = (normal - validNormalDirection).Length();
+
+            if (validNormalDistance is >= maxValidNormalDistance and <= 2 - maxValidNormalDistance)
+                throw new ArgumentException($"Invalid normal provided. Expected {validNormalDirection} or {-validNormalDirection}, got {normal}.");
+        }
+
         P1 = p1;
         P2 = p2;
         P3 = p3;
